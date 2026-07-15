@@ -1,0 +1,68 @@
+_min_copier_version: "9.4.1"
+_subdirectory: template
+_preserve_symlinks: true
+_envops:
+  keep_trailing_newline: true
+  undefined: jinja2.StrictUndefined
+
+project_name:
+  type: str
+  help: Distribution name on PyPI (usually lowercase with hyphens)
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9-]*$')) %}
+    Use lowercase letters, numbers, and hyphens; start with a letter.
+    {% endif %}
+
+package_name:
+  type: str
+  help: Import package name
+  default: "{{ project_name | replace('-', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Use lowercase letters, numbers, and underscores; start with a letter.
+    {% endif %}
+
+description:
+  type: str
+  help: One-line package description
+  default: "A modern Python library"
+
+author_name:
+  type: str
+  help: Author or organization name
+  default: Glinte
+
+author_email:
+  type: str
+  help: Author email address
+  default: "96855131+Glinte@users.noreply.github.com"
+
+github_username:
+  type: str
+  help: GitHub user or organization that will own the repository
+  default: Glinte
+
+minimum_python:
+  type: str
+  help: Oldest supported Python version
+  choices:
+    Python 3.10: "3.10"
+    Python 3.11: "3.11"
+    Python 3.12: "3.12"
+    Python 3.13: "3.13"
+  default: "3.10"
+
+copyright_year:
+  type: int
+  help: Initial copyright year
+  default: 2026
+
+include_cli:
+  type: bool
+  help: Include a console command and python -m entry point?
+  default: false
+
+include_docs:
+  type: bool
+  help: Include a Zensical documentation site and GitHub Pages workflow?
+  default: true

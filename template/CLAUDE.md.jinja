@@ -1,0 +1,34 @@
+# {{ project_name }} development guide
+
+## Layout and tooling
+
+- Package source lives in `src/{{ package_name }}/`; tests live in `tests/`.
+- Use `uv` for environments, commands, locking, and builds.
+- Use `uv run pytest`, never an environment's bare `pytest` executable.
+- Keep production code and tests fully type-annotated.
+
+## Development practices
+
+- Prefer simple, readable solutions and focused changes.
+- Use built-in generics and `collections.abc` instead of legacy typing aliases.
+- Keep imports at module scope and repeated constants at module scope.
+- Add tests for new behavior and bug fixes; cover relevant failure paths.
+- Keep public behavior and README documentation in sync.
+- Add runtime dependencies deliberately and document why they are needed.
+
+## Validation
+
+Run before submitting changes:
+
+```shell
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked basedpyright --level warning
+uv run --locked pyrefly check
+uv run --locked pytest
+uv build
+```
+
+Keep commits atomic, with concise imperative subjects and bodies that explain
+the user-visible problem and important tradeoffs.
+

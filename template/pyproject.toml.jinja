@@ -1,0 +1,116 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ description }}"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "{{ author_name }}", email = "{{ author_email }}" }
+]
+requires-python = ">={{ minimum_python }}"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+{% for minor in range(minimum_python.split('.')[1] | int, 15) %}
+    "Programming Language :: Python :: 3.{{ minor }}",
+{% endfor %}
+    "Typing :: Typed",
+]
+dependencies = []
+{% if include_cli %}
+
+[project.scripts]
+{{ project_name }} = "{{ package_name }}.__main__:main"
+{% endif %}
+
+[project.urls]
+{% if include_docs %}
+Documentation = "https://{{ github_username | lower }}.github.io/{{ project_name }}/"
+{% endif %}
+Homepage = "https://github.com/{{ github_username }}/{{ project_name }}"
+Source = "https://github.com/{{ github_username }}/{{ project_name }}"
+Issues = "https://github.com/{{ github_username }}/{{ project_name }}/issues"
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.31.3",
+    "prek>=0.2.20",
+    "pyrefly>=0.44.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.3",
+    "ruff>=0.12.11",
+]
+{% if include_docs %}
+docs = [
+    "zensical>=0.0.47,<0.1",
+]
+{% endif %}
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+]
+filterwarnings = ["error"]
+testpaths = ["tests"]
+xfail_strict = true
+
+[tool.uv]
+default-groups = ["dev"]
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 120
+target-version = "py{{ minimum_python | replace('.', '') }}"
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "UP",
+    "RUF",
+    "PT",
+    "RET",
+    "SIM",
+    "PERF",
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.basedpyright]
+pythonVersion = "{{ minimum_python }}"
+pythonPlatform = "All"
+typeCheckingMode = "standard"
+include = ["src", "tests"]
+exclude = ["**/__pycache__", "**/.*"]
+strictListInference = true
+strictDictionaryInference = true
+strictSetInference = true
+deprecateTypingAliases = true
+reportMissingParameterType = "error"
+reportUnnecessaryComparison = "error"
+reportUnnecessaryContains = "error"
+
+[tool.pyrefly]
+project-includes = ["src/**/*.py", "tests/**/*.py"]
+python-version = "{{ minimum_python }}"
+
+[tool.coverage.run]
+branch = true
+source = ["{{ package_name }}"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[build-system]
+requires = ["uv_build>=0.11.13,<0.12.0"]
+build-backend = "uv_build"

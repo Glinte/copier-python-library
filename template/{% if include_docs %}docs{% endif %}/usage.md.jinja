@@ -1,0 +1,22 @@
+# Usage
+
+Install the package:
+
+```shell
+python -m pip install {{ project_name }}
+```
+
+Then import it:
+
+```python
+import {{ package_name }}
+```
+{% if include_cli %}
+
+Display command-line help with:
+
+```shell
+python -m {{ package_name }} --help
+```
+{% endif %}
+

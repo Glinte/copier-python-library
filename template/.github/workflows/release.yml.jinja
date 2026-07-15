@@ -1,0 +1,41 @@
+name: Publish release to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: pypi-{% raw %}${{ github.event.release.tag_name }}{% endraw %}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to PyPI
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/{{ project_name }}/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.13"
+          python-version: "3.14"
+          enable-cache: false
+      - name: Verify release version
+        shell: bash
+        run: test "v$(uv version --short)" = "$RELEASE_TAG"
+        env:
+          RELEASE_TAG: {% raw %}${{ github.event.release.tag_name }}{% endraw %}
+      - run: uv build
+      - run: uv run --isolated --no-project --with ./dist/{{ project_name }}-*.whl python -c "from importlib.metadata import distribution; distribution('{{ project_name }}')"
+      - run: uv publish
+

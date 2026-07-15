@@ -1,0 +1,22 @@
+from importlib.metadata import version
+
+{% if include_cli %}import pytest
+
+{% endif %}import {{ package_name }}
+
+
+def test_distribution_metadata_is_available() -> None:
+    assert version("{{ project_name }}") == {{ package_name }}.__version__
+
+
+def test_public_api_surface() -> None:
+    assert {{ package_name }}.__all__ == ["__version__"]
+{% if include_cli %}
+
+def test_cli_reports_version() -> None:
+    from {{ package_name }}.__main__ import main
+
+    with pytest.raises(SystemExit) as exception:
+        main(["--version"])
+    assert exception.value.code == 0
+{% endif -%}

@@ -1,0 +1,37 @@
+# {{ project_name }}
+
+{{ description }}
+
+## Installation
+
+```shell
+python -m pip install {{ project_name }}
+```
+
+## Development
+
+Install the development environment and run the checks with `uv`:
+
+```shell
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright --level warning
+uv run pyrefly check
+uv run pytest
+uv build
+```
+{% if include_docs %}
+
+Build the documentation with:
+
+```shell
+uv sync --locked --no-dev --group docs
+uv run --locked --no-sync zensical build --clean --strict
+```
+{% endif %}
+
+## License
+
+MIT
+
